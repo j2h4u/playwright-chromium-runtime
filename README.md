@@ -1,8 +1,8 @@
 # Playwright Chromium Runtime
 
-Small shared `linux/amd64` image for the Ozon MCP server, Google Meet Companion, and cli-strava. It provides Node 24, Python 3.11 with venv support, Xvfb plus xauth, wget, Playwright 1.65.1 FFmpeg, and the Chrome for Testing headed and headless browser payloads pinned in the Dockerfile. Firefox and WebKit are not installed.
+Small shared `linux/amd64` image for the Ozon MCP server, Google Meet Companion, and cli-strava. It provides Node 24, Python 3.11 with venv support, Xvfb plus xauth, wget, Playwright 1.66.1 FFmpeg, and the Chrome for Testing headed and headless browser payloads pinned in the Dockerfile. Firefox and WebKit are not installed.
 
-The official Chrome for Testing archives are downloaded from `chrome-for-testing-public` and verified by pinned SHA-256 in the Dockerfile. Their payloads occupy Playwright's revision 1255 paths, with revision 1254 aliases for the older Python 1.65.1 binding. The browser version and both archive hashes must be reviewed together with each Playwright upgrade.
+The official Chrome for Testing archives are downloaded from `chrome-for-testing-public` and verified by pinned SHA-256 in the Dockerfile. Their payloads occupy Playwright's revision 1260 paths. The browser version and both archive hashes must be reviewed together with each Playwright upgrade.
 
 Do not run `playwright install` against `/ms-playwright` in a consumer: Playwright's browser garbage collection can remove the runtime-managed payload or replace it with its older bundled browser. Consumers must use the inherited payload unchanged.
 
@@ -26,13 +26,13 @@ To update Playwright, review the browser and matching revisions, change the appr
 
 ## Consumer contract
 
-Consumers install their own application dependencies and matching client binding (Node 1.65.1 or Python 1.65.2), set `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and create their own runtime user. The image exposes `PLAYWRIGHT_RUNTIME_VERSION`, `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_NODE_VERSION`, `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_PYTHON_VERSION`, and `PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION` for version checks. The legacy `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_VERSION` equals the Python binding on this channel. The Node consumer uses the Node 24 runtime; the Python consumer creates a Python 3.11 venv and supplies `DISPLAY` through its own Xvfb setup when headed Chromium is required. Consumers can pin a published image by digest, for example:
+Consumers install their own application dependencies and matching client binding (Node or Python 1.66.1), set `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, and create their own runtime user. The image exposes `PLAYWRIGHT_RUNTIME_VERSION`, `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_NODE_VERSION`, `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_PYTHON_VERSION`, and `PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION` for version checks. The legacy `PLAYWRIGHT_RUNTIME_PLAYWRIGHT_VERSION` equals the Python binding on this channel. The Node consumer uses the Node 24 runtime; the Python consumer creates a Python 3.11 venv and supplies `DISPLAY` through its own Xvfb setup when headed Chromium is required. Consumers can pin a published image by digest, for example:
 
 ```dockerfile
 FROM ghcr.io/j2h4u/playwright-chromium-runtime@sha256:<published-digest>
 ```
 
-Consumers may instead use the mutable compatibility channel `ghcr.io/j2h4u/playwright-chromium-runtime:pw-1.65.2` with `docker build --pull` to acquire the latest tested image for this Python binding and the explicitly declared Node binding. The existing `pw-1.65.1` channel remains unchanged. The channel can change between builds; record the resolved digest for provenance and forward debugging. Pulling or rebuilding is an explicit consumer operation. Do not downgrade a browser against a profile already opened by a newer version.
+Consumers may instead use the mutable compatibility channel `ghcr.io/j2h4u/playwright-chromium-runtime:pw-1.66.1` with `docker build --pull` to acquire the latest tested image for this Python binding and the explicitly declared Node binding. The channel can change between builds; record the resolved digest for provenance and forward debugging. Pulling or rebuilding is an explicit consumer operation. Do not downgrade a browser against a profile already opened by a newer version.
 
 The runtime repository owns the base image pin, OS browser dependencies, Playwright browser payloads, labels, and release workflow. Consumer repositories own application code, client bindings, users, profiles, environment configuration, and process entrypoints. No local prebuilt image tag is required for GHCR publication; the release workflow builds directly from the checked out commit.
 
