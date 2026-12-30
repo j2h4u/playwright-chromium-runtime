@@ -4,14 +4,14 @@
 # on 2026-11-20. The build command and release workflow select linux/amd64.
 FROM node:24-bookworm-slim@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e AS runtime
 
-ARG PLAYWRIGHT_NODE_VERSION=1.65.1
-ARG PLAYWRIGHT_PYTHON_VERSION=1.65.2
-ARG RUNTIME_VERSION=1.65.2-r1
+ARG PLAYWRIGHT_NODE_VERSION=1.66.1
+ARG PLAYWRIGHT_PYTHON_VERSION=1.66.1
+ARG RUNTIME_VERSION=1.66.1-r1
 ARG SOURCE_COMMIT=local
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION=159.0.8154.6 \
+    PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION=161.0.8219.4 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
@@ -32,8 +32,8 @@ RUN set -eux; \
     cd "${temp_dir}"; \
     npm init --yes >/dev/null; \
     npm install --no-save --ignore-scripts --no-audit --fund=false "playwright@${PLAYWRIGHT_NODE_VERSION}"; \
-    test "${PLAYWRIGHT_NODE_VERSION}" = 1.65.1; \
-    test "${PLAYWRIGHT_PYTHON_VERSION}" = 1.65.2; \
+    test "${PLAYWRIGHT_NODE_VERSION}" = 1.66.1; \
+    test "${PLAYWRIGHT_PYTHON_VERSION}" = 1.66.1; \
     npx --no-install playwright install-deps chromium; \
     npx --no-install playwright install ffmpeg; \
     rm -rf "${temp_dir}" /root/.npm /root/.cache; \
@@ -44,16 +44,14 @@ RUN set -eux; \
     cd "${temp_dir}"; \
     wget -q "https://storage.googleapis.com/chrome-for-testing-public/${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}/linux64/chrome-linux64.zip"; \
     wget -q "https://storage.googleapis.com/chrome-for-testing-public/${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}/linux64/chrome-headless-shell-linux64.zip"; \
-    echo '370601106c1b5619aae5f06f7a3fdc60836486135934779461e2a208d777f596  chrome-linux64.zip' | sha256sum -c -; \
-    echo '77a6442fd3c8acd3bef9e1067fc26f5ef464277d22f0e8cb58dc3e4077a3e458  chrome-headless-shell-linux64.zip' | sha256sum -c -; \
-    mkdir -p "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1255" "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1255"; \
-    unzip -q chrome-linux64.zip -d "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1255"; \
-    unzip -q chrome-headless-shell-linux64.zip -d "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1255"; \
-    test "$("${PLAYWRIGHT_BROWSERS_PATH}/chromium-1255/chrome-linux64/chrome" --version | awk '{print $NF}')" = "${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}"; \
-    test "$("${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" --version | awk '{print $NF}')" = "${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}"; \
-    touch "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1255/INSTALLATION_COMPLETE" "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1255/INSTALLATION_COMPLETE"; \
-    ln -s "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1255" "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1254"; \
-    ln -s "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1255" "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1254"; \
+    echo 'bab3d35844e4db61a3393fef2347fb6c8f41d2e8a5eaafb2aa87e4696684d859  chrome-linux64.zip' | sha256sum -c -; \
+    echo '5a72bbd73f9031eaca95a604d8e0c2a88286bf35109f2036928ca28c0152a430  chrome-headless-shell-linux64.zip' | sha256sum -c -; \
+    mkdir -p "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1260" "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1260"; \
+    unzip -q chrome-linux64.zip -d "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1260"; \
+    unzip -q chrome-headless-shell-linux64.zip -d "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1260"; \
+    test "$("${PLAYWRIGHT_BROWSERS_PATH}/chromium-1260/chrome-linux64/chrome" --version | awk '{print $NF}')" = "${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}"; \
+    test "$("${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell" --version | awk '{print $NF}')" = "${PLAYWRIGHT_RUNTIME_CHROMIUM_VERSION}"; \
+    touch "${PLAYWRIGHT_BROWSERS_PATH}/chromium-1260/INSTALLATION_COMPLETE" "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-1260/INSTALLATION_COMPLETE"; \
     find "${PLAYWRIGHT_BROWSERS_PATH}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort > /tmp/playwright-browser-dirs; \
     test "$(grep -Ec '^chromium-[0-9]+$' /tmp/playwright-browser-dirs)" -eq 1; \
     test "$(grep -Ec '^chromium_headless_shell-[0-9]+$' /tmp/playwright-browser-dirs)" -eq 1; \
